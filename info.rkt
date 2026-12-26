@@ -9,8 +9,6 @@
 ;; These existing experiments are not library modules. Leave them untouched
 ;; and runnable directly without making installation or package tests run them.
 (define compile-omit-paths
-  '("stlc.rkt" "lists.rkt" "bst.rkt"
-    "generators.rkt" "roulettegen.rkt" "test.rkt"))
+  '("examples"))
 (define test-omit-paths
-  '("stlc.rkt" "lists.rkt" "bst.rkt"
-    "generators.rkt" "roulettegen.rkt" "test.rkt"))
+  '("examples"))

@@ -3,6 +3,7 @@
 (provide mk-gen
          gen?
          run
+         let/gen
          choose
          flip
          sized
@@ -12,9 +13,13 @@
          oneof
          pick
          frequency
-         elements)
-;         prop-check
-;         prop-check-mc)
+         elements
+         gen/c
+         roulettecheck)
+
+(require private-in)
+(require (only-in (private-in racket/contract/private/arrow-common) base->-doms))
+(require (only-in (private-in racket/contract/private/guts) predicate-contract-generate))
 
 (struct gen (f))
 
@@ -25,6 +30,12 @@
 (define/contract (run g size)
   (-> gen? integer? any/c)
   ((gen-f g) size))
+
+(define-syntax-rule (let/gen ([x g] ...) body ...)
+  (mk-gen
+   (λ (size)
+     (for*/all ([x (run g size) #:exhaustive] ...)
+       body ...))))
 
 (define flip flip-val)
 
@@ -82,16 +93,34 @@
     (mk-gen (λ (size)
               (for/all ([i (run (choose 0 (sub1 (length xs))) size) #:exhaustive]) (list-ref xs i))))))
 
-;(define (prop-check pred? g size)
-;  (pred? (run g size)))
+(define (gen/c name pred-contract g)
+  (flat-named-contract name pred-contract (λ (fuel) (λ () (run/sample g fuel)))))
 
-;(define (prop-check-mc pred? g size)
-;  (define (go trials ts)
-;    (if (<= trials 0)
-;        ts
-;        (if (prop-check pred? g size)
-;            (go (sub1 trials) (add1 ts))
-;            (go (sub1 trials) ts))))
-;  (let* ([ts (go 10000 0)]
-;         [ratio (/ ts 10000.0)])
-;    (displayln (format "#t ~a\n#f ~a" (~r ratio #:precision 4) (~r (- 1 ratio) #:precision 4)))))
+(struct discard ())
+(define-syntax-rule (==> pre body) (if pre body (raise (discard))))
+
+(define (roulettecheck f #:tests [max-success 100] #:max-size [max-size 30] #:discards [max-discards 200])
+  (define c (value-contract f))
+  (define gens
+    (for/list ([d (in-list (base->-doms c))])
+      (or (predicate-contract-generate d)
+          (error 'quickcheck "Missing gen for ~a." (contract-name d)))))
+  (let loop ([i 0] [passed 0] [discarded 0])
+    (define size (add1 (modulo i max-size)))
+    (cond
+      [(= passed max-success)
+       (printf "+++ OK, passed ~a tests (~a discards).\n" passed discarded)]
+      [(> discarded max-discards)
+       (printf "*** Gave up after ~a tests (~a discards).\n" passed discarded)]
+      [else
+       (define args (for/list ([g (in-list gens)]) ((g size))))
+       (define result
+         (with-handlers ([discard? values] [exn:fail? values])
+           (apply f args)))
+       (cond
+         [(discard? result) (loop (add1 i) passed (add1 discarded))]
+         [(eq? result #t) (loop (add1 i) (add1 passed) discarded)]
+         [else
+          (printf "*** Failed after ~a tests:\n" (add1 passed))
+          (for ([a (in-list args)]) (printf "~v\n" a))])])))
+

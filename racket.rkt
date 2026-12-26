@@ -7,7 +7,8 @@
       (error "Probability should be in [0, 1]")
       (< (random) p)))
 
-(define (choose-sample m M)
+(define/contract (choose-sample m M)
+  (-> integer? integer? integer?)
   (if (= m M) m (random m (add1 M))))
 
 (define-syntax-rule (define-gen (name size arg ...) body ...)

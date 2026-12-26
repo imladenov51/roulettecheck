@@ -9,6 +9,7 @@
   (make-parameter 'symbolic))
 
 (define (choose-symb m M)
+  (-> integer? integer? any/c)
   (make-categorical
    (for/list ([k (in-inclusive-range m M)])
      (cons k (/ 1 (add1 (- M m)))))))

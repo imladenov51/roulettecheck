@@ -1,13 +1,15 @@
 RACO ?= raco
 RACKET ?= racket
-FILE ?= stlc.rkt
+FILE ?= examples/stlc.rkt
 
-.PHONY: build install repl
+.PHONY: build examples install repl clean
 
 build:
 	$(RACO) make racket-lang.rkt roulette-lang.rkt \
-		racket/lang/reader.rkt roulette/lang/reader.rkt \
-		examples/sample.rkt examples/exact.rkt
+		racket/lang/reader.rkt roulette/lang/reader.rkt
+
+examples: build
+	$(RACO) make $(wildcard examples/*.rkt)
 
 install:
 	$(RACO) pkg install --scope user --skip-installed --link --name roulettecheck .
