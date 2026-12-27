@@ -1,14 +1,11 @@
 #lang roulette/example/disrupt
 
-(require (only-in "racket.rkt" choose-sample flip-sample))
+(require (only-in "sampling-prims.rkt" current-generator-mode choose-sample flip-sample))
 
 (provide choose-val flip-val
          current-generator-mode)
 
-(define current-generator-mode
-  (make-parameter 'symbolic))
-
-(define (choose-symb m M)
+(define/contract (choose-symb m M)
   (-> integer? integer? any/c)
   (make-categorical
    (for/list ([k (in-inclusive-range m M)])

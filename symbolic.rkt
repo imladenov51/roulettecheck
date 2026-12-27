@@ -1,9 +1,12 @@
 #lang roulette/example/disrupt
 
 (require racket/include
-         "roulette.rkt")
+         "private/symbolic-prims.rkt")
 
-(include "core.rktl")
+(provide run/sample
+         test-completeness)
+
+(include "private/core.rktl")
 
 (define/contract (run/sample g size)
   (-> gen? integer? any/c)
@@ -21,7 +24,3 @@
           (cond [(sat? sol) (loop (add1 i))] 
                 [(unsat? sol) (list 'missing spec)]
                 [else 'unknown])))))
-
-(provide run/sample
-         test-completeness
-         (all-from-out roulette/example/disrupt))

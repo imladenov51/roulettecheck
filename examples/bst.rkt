@@ -1,4 +1,6 @@
-#lang roulettecheck/roulette
+#lang roulette/example/disrupt
+
+(require roulettecheck/symbolic)
 
 (define/contract (gen-list lo hi)
   (-> integer? integer? gen?)

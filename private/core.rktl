@@ -15,6 +15,7 @@
          frequency
          elements
          gen/c
+         ==>
          roulettecheck)
 
 (require private-in)
@@ -116,11 +117,11 @@
        (define args (for/list ([g (in-list gens)]) ((g size))))
        (define result
          (with-handlers ([discard? values] [exn:fail? values])
-           (apply f args)))
+           (parameterize ([current-generator-mode 'sample])
+             (apply f args))))
        (cond
          [(discard? result) (loop (add1 i) passed (add1 discarded))]
          [(eq? result #t) (loop (add1 i) (add1 passed) discarded)]
          [else
           (printf "*** Failed after ~a tests:\n" (add1 passed))
           (for ([a (in-list args)]) (printf "~v\n" a))])])))
-

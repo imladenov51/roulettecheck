@@ -1,7 +1,7 @@
 #lang info
 
 (define collection "roulettecheck")
-(define deps '("base" "roulette" "text-table"))
+(define deps '("base" "private-in" "roulette"))
 (define build-deps '("rackunit-lib"))
 (define pkg-desc "Shared generators for Racket sampling and Roulette inference")
 (define version "0.1")

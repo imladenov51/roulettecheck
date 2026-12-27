@@ -1,4 +1,6 @@
-#lang roulettecheck/racket
+#lang roulette/example/disrupt
+
+(require roulettecheck/symbolic)
 
 (struct leaf () #:transparent)
 (struct node (c l v r) #:transparent)

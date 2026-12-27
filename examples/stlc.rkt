@@ -1,4 +1,6 @@
-#lang roulettecheck/roulette
+#lang roulette/example/disrupt
+
+(require roulettecheck/symbolic)
 
 ;; STLC
 (struct tbool () #:transparent)
